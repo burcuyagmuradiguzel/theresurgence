@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Resurgence</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+
+<style>
+html,body{
+  margin:0;
+  padding:0;
+  height:100%;
+  overflow:hidden;
+  background:#0f0f0f;
+  color:#eee;
+  font-family:monospace;
+}
+
+/* GAME */
+#game{
+  width:340px;
+  margin:20px auto;
+  border:2px solid #444;
+  padding:10px;
+}
+
+#maze{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:4px;
+}
+
+.cell{
+  width:100%;
+  height:50px;
+  background:#2a2a2a;
+}
+
+.player{ background:#b30000; }
+.door{ background:#1faa59; }
+
+#text{
+  text-align:center;
+  margin:8px 0;
+  min-height:36px;
+}
+
+#lives{
+  text-align:center;
+  margin-bottom:6px;
+  font-size:18px;
+}
+
+#controls{
+  text-align:center;
+}
+
+button{
+  background:none;
+  border:1px solid #666;
+  color:#eee;
+  padding:10px 14px;
+  font-size:16px;
+  margin:4px;
+  cursor:pointer;
+}
+
+/* FINAL SYMBOL */
+#final{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+#ouroboros{
+  width:160px;
+  height:160px;
+  animation: spin 6s linear infinite; /* SAAT YÖNÜ */
+}
+
+@keyframes spin{
+  from{ transform:rotate(360deg); }
+  to{ transform:rotate(0deg); }
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+  <div id="maze"></div>
+  <div id="text"></div>
+  <div id="lives"></div>
+
+  <div id="controls">
+    <div><button onclick="move('up')">▲</button></div>
+    <div>
+      <button onclick="move('left')">◀</button>
+      <button onclick="move('down')">▼</button>
+      <button onclick="move('right')">▶</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SIZE = 5;
+const MAX_LIVES = 5;
+
+let player = 0;
+let livesLeft = MAX_LIVES;
+
+const maze = document.getElementById("maze");
+const text = document.getElementById("text");
+const lives = document.getElementById("lives");
+const controls = document.getElementById("controls");
+
+function drawMaze(){
+  maze.innerHTML="";
+  for(let i=0;i<SIZE*SIZE;i++){
+    const d=document.createElement("div");
+    d.className="cell";
+    if(i===player) d.classList.add("player");
+    if(i===SIZE*SIZE-1) d.classList.add("door");
+    maze.appendChild(d);
+  }
+}
+
+function updateLives(){
+  lives.innerHTML = `<span style="color:#c00000;">${"♥ ".repeat(livesLeft)}</span>`;
+}
+
+function move(dir){
+  const r=Math.floor(player/SIZE);
+  const c=player%SIZE;
+
+  if(dir==="up" && r>0) player-=SIZE;
+  if(dir==="down" && r<SIZE-1) player+=SIZE;
+  if(dir==="left" && c>0) player--;
+  if(dir==="right" && c<SIZE-1) player++;
+
+  drawMaze();
+  checkDoor();
+}
+
+function checkDoor(){
+  if(player===SIZE*SIZE-1){
+    text.innerHTML="Choose.";
+    controls.innerHTML=`
+      <button onclick="choose()">Continue</button>
+      <button onclick="choose()">Change</button>
+    `;
+  }
+}
+
+function choose(){
+  livesLeft--;
+  if(livesLeft<=0){
+    finalScreen();
+    return;
+  }
+  restart();
+}
+
+function restart(){
+  player=0;
+  text.innerHTML="You return.<br>Nothing changes.";
+  controls.innerHTML=`
+    <div><button onclick="move('up')">▲</button></div>
+    <div>
+      <button onclick="move('left')">◀</button>
+      <button onclick="move('down')">▼</button>
+      <button onclick="move('right')">▶</button>
+    </div>
+  `;
+  updateLives();
+  drawMaze();
+}
+
+function finalScreen(){
+  maze.innerHTML="";
+  lives.innerHTML="";
+  text.innerHTML="<strong>Again?</strong>";
+  controls.innerHTML=`
+    <button onclick="again()">Resurgence</button>
+    <button onclick="end()">End the Loop</button>
+  `;
+}
+
+function again(){
+  livesLeft=MAX_LIVES;
+  player=0;
+  updateLives();
+  drawMaze();
+  text.innerHTML="You step back inside.";
+  controls.innerHTML=`
+    <div><button onclick="move('up')">▲</button></div>
+    <div>
+      <button onclick="move('left')">◀</button>
+      <button onclick="move('down')">▼</button>
+      <button onclick="move('right')">▶</button>
+    </div>
+  `;
+}
+
+function end(){
+  document.body.innerHTML=`
+    <div id="final">
+      <svg id="ouroboros" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="35"
+          fill="none"
+          stroke="#1faa59"
+          stroke-width="10"
+          stroke-dasharray="180 40"
+          stroke-linecap="round"/>
+        <circle cx="85" cy="50" r="6" fill="#1faa59"/>
+        <circle cx="87" cy="48" r="1.5" fill="#000"/>
+      </svg>
+    </div>
+  `;
+}
+
+window.addEventListener("keydown",e=>{
+  if(e.key==="ArrowUp") move("up");
+  if(e.key==="ArrowDown") move("down");
+  if(e.key==="ArrowLeft") move("left");
+  if(e.key==="ArrowRight") move("right");
+});
+
+updateLives();
+drawMaze();
+</script>
+
+</body>
+</html>
